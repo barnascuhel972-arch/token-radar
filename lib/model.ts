@@ -111,6 +111,14 @@ export interface BoardRow {
     age_days: number | null;
   };
   farm_steps: string[];
+  farm: {
+    capital_usd: number;
+    gas_usd: number;
+    hours: number;
+    cost_usd: number;
+    breakeven_allocation_usd: number;
+    hold_days: number;
+  };
 }
 
 /** The dashboard's compact view of one row, with farm plans generated in the page. */
@@ -133,6 +141,14 @@ export interface RadarRow {
   maturity_multiplier: number;
   watchlisted: boolean;
   farm_steps: string[];
+  farm: {
+    capital_usd: number;
+    gas_usd: number;
+    hours: number;
+    cost_usd: number;
+    breakeven_allocation_usd: number;
+    hold_days: number;
+  };
 }
 
 /** A live-token protocol: it already trades, so the board shows the market's own value, not a model's. */
@@ -321,10 +337,35 @@ export function buildBoard(snapshot: Snapshot, model: ModelConstants = MODEL): B
       age_days: s.age,
     },
     farm_steps: farmSteps(s.p, s.age).map(stepText),
+    farm: farmCost(s.p, s.age),
   }));
 }
 
 const round4 = (n: number): number => Math.round(n * 1e4) / 1e4;
+
+/** What an hour of a farmer's own time is priced at in the cost below. A stated assumption, not a fact. */
+export const FARM_HOUR_RATE_USD = 25;
+
+/**
+ * What one farm position costs, in the terms this snapshot can support: the capital the plan asks
+ * for, the gas the plan estimates, the hours the plan states, and those hours at FARM_HOUR_RATE_USD.
+ * The break-even allocation is that cost — an allocation worth less than this means the farm did not
+ * pay for the effort. Nothing here predicts an airdrop's size; it prices the work of qualifying.
+ */
+export function farmCost(p: SnapshotProtocol, age: number | null): BoardRow['farm'] {
+  const capital = capitalFor(p);
+  const gas = capital >= 150 ? 17 : 11;
+  const hours = 2.15;
+  const cost = Math.round(gas + hours * FARM_HOUR_RATE_USD);
+  return {
+    capital_usd: capital,
+    gas_usd: gas,
+    hours: round4(hours),
+    cost_usd: cost,
+    breakeven_allocation_usd: cost,
+    hold_days: holdDaysFor(age),
+  };
+}
 
 /** A step as one string: its action, then its cost and time, within the gate's 20..600 characters. */
 export function stepText(step: FarmStep): string {
@@ -453,6 +494,7 @@ export function radarRow(row: BoardRow): RadarRow {
     maturity_multiplier: row.model.maturity_multiplier,
     watchlisted: false,
     farm_steps: row.farm_steps,
+    farm: row.farm,
   };
 }
 

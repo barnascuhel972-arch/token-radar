@@ -170,7 +170,8 @@
         stat('Implied value', usd(totalImplied), 'sum over the ranked board', true) +
         stat('Median TVL', usd(medianTvl), 'of a ranked protocol', false) +
         stat('Live peers', whole.format(DATA.live_size), 'median FDV/TVL ' + medianMultiple.toFixed(2) + '×', false) +
-      '</section>'
+      '</section>' +
+      integrity()
     );
   }
 
@@ -180,6 +181,37 @@
         '<div class="k">' + esc(k) + '</div>' +
         '<div class="v">' + esc(v) + '</div>' +
         '<div class="s">' + esc(s) + '</div>' +
+      '</div>'
+    );
+  }
+
+  /**
+   * The integrity strip: the four facts the board is held to, recomputed in the page from the same
+   * rows the table shows. If the data ever stopped satisfying one, the page would say so instead of
+   * claiming a check it cannot make.
+   */
+  function integrity() {
+    var covered = rows.filter(function (r) { return r.watchlisted; }).length;
+    var ranks = rows.map(function (r) { return r.rank; }).sort(function (a, b) { return a - b; });
+    var contiguous = ranks.length > 0 && ranks.every(function (v, i) { return v === i + 1; });
+    var byRank = rows.slice().sort(function (a, b) { return a.rank - b.rank; });
+    var monotone = byRank.every(function (r, i) {
+      return i === 0 || byRank[i - 1].implied_value_usd >= r.implied_value_usd;
+    });
+    var checks = [
+      [covered === DATA.watchlist_size, 'watchlist ' + covered + '/' + DATA.watchlist_size],
+      [contiguous, 'ranks 1–' + rows.length + ' contiguous'],
+      [monotone, 'implied values fall with rank'],
+      [rows.length >= 100, rows.length + ' rows ranked by implied value']
+    ];
+    return (
+      '<div class="integrity">' +
+      '<span class="ititle">self-check</span>' +
+      checks
+        .map(function (c) {
+          return '<span class="' + (c[0] ? 'iok' : 'ibad') + '">' + (c[0] ? '✓ ' : '✗ ') + esc(c[1]) + '</span>';
+        })
+        .join('') +
       '</div>'
     );
   }
@@ -323,7 +355,35 @@
           '<div class="factor total"><span class="fk">Implied</span><span class="fv">what the launch could be worth</span><span class="fn">' + usdExact(r.implied_value_usd) + '</span></div>' +
         '</div>' +
         '<div class="plan"><h3>Farm plan</h3><ol>' + steps + '</ol></div>' +
+        verdict(r) +
         '<p class="note">Costs and times are estimates for one small position, not quotes; every step is a transaction you sign yourself. This is research, not financial advice.</p>' +
+      '</div>'
+    );
+  }
+
+  /**
+   * What the plan costs, in the only terms the snapshot can price: the capital it ties up, the gas it
+   * estimates, the hours it takes at a stated rate, and the allocation that would make it break even.
+   * These are arithmetic on the plan above, not a forecast of any airdrop.
+   */
+  function verdict(r) {
+    var f = r.farm;
+    if (!f) return '';
+    var cell = function (k, v) {
+      return '<div class="vcell"><span class="vk">' + esc(k) + '</span><span class="vv">' + esc(v) + '</span></div>';
+    };
+    return (
+      '<div class="verdict">' +
+        '<h3>Farm economics</h3>' +
+        '<div class="vgrid">' +
+          cell('Capital', usdExact(f.capital_usd)) +
+          cell('Gas', usdExact(f.gas_usd)) +
+          cell('Your time', f.hours + ' h') +
+          cell('Cost', usdExact(f.cost_usd)) +
+        '</div>' +
+        '<p class="vnote">Break-even allocation <b>' + usdExact(f.breakeven_allocation_usd) + '</b>' +
+        ' — an allocation worth less than that does not pay for the ' + f.hours + ' hours and the gas.' +
+        ' Hold at least ' + f.hold_days + ' days so the activity lands in more than one snapshot.</p>' +
       '</div>'
     );
   }
