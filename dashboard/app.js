@@ -171,7 +171,8 @@
         stat('Median TVL', usd(medianTvl), 'of a ranked protocol', false) +
         stat('Live peers', whole.format(DATA.live_size), 'median FDV/TVL ' + medianMultiple.toFixed(2) + '×', false) +
       '</section>' +
-      integrity()
+      integrity() +
+      holdout()
     );
   }
 
@@ -212,6 +213,33 @@
           return '<span class="' + (c[0] ? 'iok' : 'ibad') + '">' + (c[0] ? '✓ ' : '✗ ') + esc(c[1]) + '</span>';
         })
         .join('') +
+      '</div>'
+    );
+  }
+
+  /**
+   * The held-out check: the model's own error bar, computed from the snapshot rather than typed in.
+   * Every live-token protocol is split by a hash of its slug into two folds; each fold fits the peer
+   * multiple on one half and scores it on the other. The strip states what the check found, including
+   * the part that is not flattering: a category's own median does not reliably beat one multiple for
+   * the whole set, so the implied value is a rank, not a forecast. Change the snapshot and every
+   * number here moves with it.
+   */
+  function holdout() {
+    var c = DATA.check;
+    if (!c || !c.folds || !c.folds.length) return '';
+    var folds = c.folds.map(function (f, i) {
+      return '<span class="hfold"><span class="hname">fold ' + (i === 0 ? 'A' : 'B') + '</span>' +
+        '<span class="hsub">fit ' + f.fit_count + ' · score ' + f.test_count + '</span>' +
+        'category <b>' + f.category_factor.toFixed(1) + '×</b>' +
+        'one multiple <b>' + f.global_factor.toFixed(1) + '×</b></span>';
+    }).join('');
+    return (
+      '<div class="holdout">' +
+        '<span class="ititle">held-out check</span>' +
+        '<span class="hnote">' + whole.format(c.live_count) + ' live peers, split by slug hash</span>' +
+        folds +
+        '<span class="hread">implied value is a rank, not a forecast</span>' +
       '</div>'
     );
   }

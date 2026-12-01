@@ -60,7 +60,7 @@ body {
   display: flex;
   align-items: flex-start;
   gap: 18px;
-  padding: 22px 28px 16px;
+  padding: 18px 28px 12px;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -118,7 +118,7 @@ body {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
-  padding: 16px 28px 6px;
+  padding: 12px 28px 6px;
 }
 .stat {
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
@@ -152,7 +152,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 14px 28px;
+  padding: 11px 28px;
 }
 .tabs { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .tabs button {
@@ -224,7 +224,7 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 392px;
   gap: 14px;
-  padding: 0 28px 26px;
+  padding: 0 28px 4px;
   align-items: start;
 }
 
@@ -378,7 +378,7 @@ tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--
 .empty { padding: 28px; text-align: center; color: var(--faint); }
 
 footer {
-  padding: 0 28px 30px;
+  padding: 0 28px 12px;
   color: var(--faint);
   font-size: 11px;
   display: flex;
@@ -425,10 +425,48 @@ footer {
   font-family: var(--mono);
 }
 
+/* ---------- held-out check ---------- */
+
+.holdout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 0 28px 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.holdout .hnote {
+  color: var(--faint);
+}
+.holdout .hfold {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.holdout .hfold .hname {
+  color: var(--blue);
+  margin-right: 6px;
+}
+.holdout .hfold .hsub {
+  color: var(--faint);
+  margin-right: 8px;
+}
+.holdout .hfold b {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: 8px;
+}
+.holdout .hread {
+  color: var(--amber);
+}
+
 /* ---------- farm economics ---------- */
 
 .verdict {
-  margin-top: 14px;
+  margin-top: 8px;
   border: 1px solid var(--line-soft);
   border-radius: 8px;
   overflow: hidden;
